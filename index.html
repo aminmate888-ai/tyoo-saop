@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYOO SAOP | فروشگاه اینترنتی</title>
+<style>
+:root{
+ --bg:#100d19;--panel:#1c1729;--text:#fff;--muted:#b9aecb;
+ --primary:#a855f7;--secondary:#ec4899;--border:#352a48;
+}
+body.light{
+ --bg:#f6f2fb;--panel:#fff;--text:#241b30;--muted:#756b80;
+ --primary:#8b35d8;--secondary:#d83c91;--border:#e7ddef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Tahoma,Arial,sans-serif;transition:.3s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:var(--panel);
+border-bottom:1px solid var(--border);padding:15px 5%}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;color:var(--secondary)}
+.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+.navlinks button,.smallbtn{background:transparent;color:var(--text);
+border:1px solid var(--border);padding:9px 13px;border-radius:12px}
+.navlinks button:hover,.smallbtn:hover{border-color:var(--primary)}
+main{max-width:1200px;margin:auto;padding:25px 5%}
+.hero{padding:55px 30px;border-radius:25px;
+background:linear-gradient(120deg,#54218c,#a12c85,#25204e);
+margin-bottom:25px}
+.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 15px}
+.hero p{line-height:2;color:#f5eaff}
+.primary{border:0;border-radius:12px;padding:12px 20px;
+background:linear-gradient(100deg,var(--primary),var(--secondary));
+color:white;font-weight:bold}
+.section{margin:30px 0}
+.section h2{margin-bottom:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select,textarea{background:var(--panel);color:var(--text);
+border:1px solid var(--border);border-radius:11px;padding:12px;min-width:0}
+.toolbar input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);
+border-radius:18px;overflow:hidden}
+.product-image{height:155px;display:grid;place-items:center;
+background:linear-gradient(135deg,#39204f,#202a50);font-size:55px}
+.card-content{padding:15px}
+.card h3{margin:5px 0 10px}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.price{color:#e879f9;font-weight:bold;margin:12px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+.category{padding:13px;background:var(--panel);border:1px solid var(--border);
+border-radius:14px;text-align:center;cursor:pointer}
+.category:hover{border-color:var(--secondary)}
+.panel{background:var(--panel);border:1px solid var(--border);
+border-radius:18px;padding:20px;margin:18px 0}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%}
+.hidden{display:none!important}
+footer{text-align:center;padding:30px;color:var(--muted);
+border-top:1px solid var(--border);margin-top:40px}
+.notice{padding:12px;border-radius:12px;background:#563078;color:white;margin:12px 0}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+ <div class="logo">✦ TYOO SAOP</div>
+ <div class="navlinks">
+  <button onclick="showPage('home')">خانه</button>
+  <button onclick="showPage('shop')">فروشگاه</button>
+  <button onclick="showPage('favorites')">❤️ علاقه‌مندی‌ها</button>
+  <button onclick="showPage('cart')">🛒 سبد خرید <span id="cartCount">0</span></button>
+  <button onclick="showPage('account')">حساب من</button>
+  <button onclick="showPage('admin')">مدیریت</button>
+ </div>
+ <button class="smallbtn" onclick="toggleTheme()">🌙 / ☀️</button>
+</nav>
+</header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <h1>به دنیای TYOO SAOP خوش آمدید ✨</h1>
+  <p>یک تجربه خرید متفاوت، ساده و جذاب؛ محصولات مورد علاقه‌ات را پیدا کن.</p>
+  <button class="primary" onclick="showPage('shop')">شروع خرید ←</button>
+ </div>
+
+ <div class="section">
+  <h2>دسته‌بندی‌ها</h2>
+  <div class="grid" id="homeCategories"></div>
+ </div>
+
+ <div class="section">
+  <h2>محصولات فروشگاه</h2>
+  <div class="grid" id="homeProducts"></div>
+ </div>
+
+ <div class="panel">
+  <h2>چرا TYOO SAOP؟</h2>
+  <div class="grid">
+   <div>🚚 ارسال محصولات</div>
+   <div>💬 پشتیبانی مشتریان</div>
+   <div>💜 تجربه خرید آسان</div>
+   <div>⭐ محصولات متنوع</div>
+  </div>
+ </div>
+</section>
+
+<section id="shop" class="hidden">
+ <h2>فروشگاه</h2>
+ <div class="toolbar">
+  <input id="search" placeholder="🔎 جست‌وجوی محصول..." oninput="renderShop()">
+  <select id="categoryFilter" onchange="renderShop()">
+   <option value="همه">همه دسته‌ها</option>
+   <option>دیجیتال</option><option>پوشاک</option>
+   <option>خانه</option><option>زیبایی</option>
+   <option>ورزشی</option><option>سایر</option>
+  </select>
+  <select id="sort" onchange="renderShop()">
+   <option value="new">جدیدترین</option>
+   <option value="low">ارزان‌ترین</option>
+   <option value="high">گران‌ترین</option>
+  </select>
+ </div>
+ <div class="grid" id="shopProducts"></div>
+</section>
+
+<section id="favorites" class="hidden">
+ <h2>❤️ علاقه‌مندی‌های من</h2>
+ <div class="grid" id="favoriteProducts"></div>
+</section>
+
+<section id="cart" class="hidden">
+ <h2>🛒 سبد خرید</h2>
+ <div id="cartItems"></div>
+ <div class="panel">
+  <h3>مجموع خرید: <span id="total">۰</span> تومان</h3>
+  <p class="muted">این نسخه نمایشی است و پرداخت واقعی انجام نمی‌دهد.</p>
+  <button class="primary" onclick="alert('پرداخت آنلاین هنوز به سایت متصل نشده است.')">ادامه خرید</button>
+ </div>
+</section>
+
+<section id="account" class="hidden">
+ <h2>حساب کاربری</h2>
+ <div class="panel">
+  <p class="muted">اطلاعات زیر فقط در همین مرورگر ذخیره می‌شود.</p>
+  <div class="formgrid">
+   <input id="userName" placeholder="نام و نام خانوادگی">
+   <input id="userEmail" type="email" placeholder="ایمیل">
+   <input id="userPhone" placeholder="شماره تلفن">
+  </div>
+  <br>
+  <button class="primary" onclick="saveAccount()">ذخیره اطلاعات</button>
+  <p id="accountMessage" class="muted"></p>
+ </div>
+</section>
+
+<section id="admin" class="hidden">
+ <h2>⚙️ مدیریت محصولات</h2>
+ <div class="notice">این پنل آزمایشی است و رمز عبور یا دسترسی مدیریتی امن ندارد.</div>
+ <div class="panel">
+  <h3>افزودن محصول جدید</h3>
+  <div class="formgrid">
+   <input id="pName" placeholder="نام محصول">
+   <input id="pPrice" type="number" placeholder="قیمت به تومان">
+   <select id="pCategory">
+    <option>دیجیتال</option><option>پوشاک</option>
+    <option>خانه</option><option>زیبایی</option>
+    <option>ورزشی</option><option>سایر</option>
+   </select>
+   <input id="pEmoji" placeholder="شکلک محصول، مثل 🎧">
+   <input id="pDesc" placeholder="توضیحات کوتاه">
+  </div>
+  <br>
+  <button class="primary" onclick="addProduct()">+ افزودن محصول</button>
+ </div>
+ <h3>محصولات ثبت‌شده</h3>
+ <div id="adminProducts"></div>
+</section>
+
+<section id="contact" class="hidden">
+ <h2>ارتباط با ما</h2>
+ <div class="panel">
+  <input id="contactName" placeholder="نام شما">
+  <br><br>
+  <textarea id="contactText" rows="4" style="width:100%" placeholder="پیام شما"></textarea>
+  <br><br>
+  <button class="primary" onclick="sendMessage()">ارسال پیام</button>
+  <p id="contactResult" class="muted"></p>
+ </div>
+</section>
+
+<section id="about" class="hidden">
+ <h2>درباره TYOO SAOP</h2>
+ <div class="panel">
+  <p class="muted">TYOO SAOP یک فروشگاه اینترنتی آزمایشی با طراحی مدرن است. این سایت برای نمایش محصولات و آزمایش امکانات فروشگاهی ساخته شده است.</p>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="navlinks" style="justify-content:center">
+  <button onclick="showPage('home')">خانه</button>
+  <button onclick="showPage('contact')">تماس با ما</button>
+  <button onclick="showPage('about')">درباره ما</button>
+ </div>
+ <p>© 2026 TYOO SAOP | تمام حقوق محفوظ است</p>
+</footer>
+
+<script>
+const KEY='tyoo_saop_products';
+const getProducts=()=>JSON.parse(localStorage.getItem(KEY)||'[]');
+const saveProducts=p=>localStorage.setItem(KEY,JSON.stringify(p));
+const getList=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const saveList=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+const categories=['دیجیتال','پوشاک','خانه','زیبایی','ورزشی','سایر'];
+const emojis=['💻','👕','🏠','💄','⚽','🎁'];
+
+function showPage(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='shop')renderShop();
+ if(id==='favorites')renderFavorites();
+ if(id==='cart')renderCart();
+ if(id==='admin')renderAdmin();
+ window.scrollTo(0,0);
+}
+
+function productCard(p){
+ const fav=getList('tyoo_favorites');
+ const liked=fav.includes(p.id);
+ return `<article class="card">
+  <div class="product-image">${safe(p.emoji||'🛍️')}</div>
+  <div class="card-content">
+   <div class="muted">${safe(p.category)}</div>
+   <h3>${safe(p.name)}</h3>
+   <p class="muted">${safe(p.desc||'بدون توضیحات')}</p>
+   <div class="price">${Number(p.price).toLocaleString('fa-IR')} تومان</div>
+   <div class="actions">
+    <button class="primary" onclick="addCart('${p.id}')">افزودن به سبد</button>
+    <button class="smallbtn" onclick="toggleFavorite('${p.id}')">${liked?'💔':'❤️'}</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderCategories(){
+ document.getElementById('homeCategories').innerHTML=categories.map((c,i)=>
+ `<div class="category" onclick="showPage('shop');document.getElementById('categoryFilter').value='${c}';renderShop()">
+ ${emojis[i]}<br>${c}</div>`).join('');
+}
+
+function renderHome(){
+ const p=getProducts().slice(0,4);
+ document.getElementById('homeProducts').innerHTML=p.length?p.map(productCard).join():
+ '<div class="panel muted">هنوز محصولی اضافه نشده است. از بخش مدیریت محصولات اضافه کن.</div>';
+}
+
+function renderShop(){
+ let p=getProducts();
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const c=document.getElementById('categoryFilter').value;
+ const sort=document.getElementById('sort').value;
+ p=p.filter(x=>x.name.toLowerCase().includes(q)&&(c==='همه'||x.category===c));
+ if(sort==='low')p.sort((a,b)=>a.price-b.price);
+ if(sort==='high')p.sort((a,b)=>b.price-a.price);
+ document.getElementById('shopProducts').innerHTML=p.length?p.map(productCard).join():
+ '<div class="panel muted">محصولی پیدا نشد. می‌توانی از پنل مدیریت محصول اضافه کنی.</div>';
+}
+
+function addProduct(){
+ const name=document.getElementById('pName').value.trim();
+ const price=Number(document.getElementById('pPrice').value);
+ if(!name||!price||price<0){alert('نام و قیمت معتبر وارد کن.');return;}
+ const p=getProducts();
+ p.unshift({id:Date.now().toString(),name,price,
+ category:document.getElementById('pCategory').value,
+ emoji:document.getElementById('pEmoji').value||'🛍️',
+ desc:document.getElementById('pDesc').value});
+ saveProducts(p);
+ ['pName','pPrice','pEmoji','pDesc'].forEach(id=>document.getElementById(id).value='');
+ renderAdmin();renderHome();
+ alert('محصول اضافه شد.');
+}
+
+function renderAdmin(){
+ const p=getProducts();
+ document.getElementById('adminProducts').innerHTML=p.length?p.map(x=>
+ `<div class="panel">${safe(x.name)} — ${Number(x.price).toLocaleString('fa-IR')} تومان
+ <button class="smallbtn" onclick="deleteProduct('${x.id}')">حذف</button></div>`).join():
+ '<p class="muted">هنوز محصولی ثبت نشده است.</p>';
+}
+
+function deleteProduct(id){
+ saveProducts(getProducts().filter(p=>p.id!==id));
+ renderAdmin();renderHome();renderShop();
+}
+
+function toggleFavorite(id){
+ let f=getList('tyoo_favorites');
+ f=f.includes(id)?f.filter(x=>x!==id):[...f,id];
+ saveList('tyoo_favorites',f);
+ renderShop();renderHome();renderFavorites();
+}
+
+function renderFavorites(){
+ const f=getList('tyoo_favorites');
+ const p=getProducts().filter(x=>f.includes(x.id));
+ document.getElementById('favoriteProducts').innerHTML=p.length?p.map(productCard).join():
+ '<p class="muted">هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌ای.</p>';
+}
+
+function addCart(id){
+ let c=getList('tyoo_cart');c.push(id);saveList('tyoo_cart',c);
+ updateCartCount();alert('به سبد خرید اضافه شد.');
+}
+
+function updateCartCount(){
+ document.getElementById('cartCount').textContent=getList('tyoo_cart').length;
+}
+
+function renderCart(){
+ const c=getList('tyoo_cart');
+ const p=getProducts();
+ const items=c.map(id=>p.find(x=>x.id===id)).filter(Boolean);
+ document.getElementById('cartItems').innerHTML=items.length?items.map((x,i)=>
+ `<div class="panel">${safe(x.name)} — ${Number(x.price).toLocaleString('fa-IR')} تومان
+ <button class="smallbtn" onclick="removeCart(${i})">حذف</button></div>`).join():
+ '<p class="muted">سبد خرید خالی است.</p>';
+ document.getElementById('total').textContent=items.reduce((s,x)=>s+Number(x.price),0).toLocaleString('fa-IR');
+}
+
+function removeCart(i){
+ let c=getList('tyoo_cart');c.splice(i,1);saveList('tyoo_cart',c);
+ updateCartCount();renderCart();
+}
+
+function saveAccount(){
+ const u={name:userName.value,email:userEmail.value,phone:userPhone.value};
+ localStorage.setItem('tyoo_account',JSON.stringify(u));
+ accountMessage.textContent='اطلاعات در همین مرورگر ذخیره شد.';
+}
+
+function sendMessage(){
+ if(!contactText.value.trim()){contactResult.textContent='لطفاً پیام خود را بنویس.';return;}
+ contactResult.textContent='پیام نمایشی ثبت شد؛ برای ارسال واقعی باید سرور متصل شود.';
+ contactText.value='';
+}
+
+function toggleTheme(){document.body.classList.toggle('light');
+ localStorage.setItem('tyoo_theme',document.body.classList.contains('light')?'light':'dark');}
+
+if(localStorage.getItem('tyoo_theme')==='light')document.body.classList.add('light');
+renderCategories();renderHome();updateCartCount();
+</script>
+</body>
+</html>
